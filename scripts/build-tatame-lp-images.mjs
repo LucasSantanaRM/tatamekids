@@ -36,3 +36,4 @@ for(let i=0;i<6;i++){const p=previews[i];await shot(`pagina-${i+1}.webp`,`<div c
 await browser.close()
 console.log('Imagens LP produzidas em',out)
 await import('./build-lp-page-previews.mjs')
+await import('./build-lp-bonus-mockups.mjs')

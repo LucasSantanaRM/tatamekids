@@ -327,7 +327,7 @@ function Receive() {
         <div className="bonus-grid">
           {bonuses.map(([tag, title, body, value], index) => (
             <article className="bonus-card" key={tag}>
-              <div className="bonus-image"><span>{tag}</span><img src={lpAssets.bonusImages[index]} alt={title} /></div>
+              <div className="bonus-image"><img src={lpAssets.bonusImages[index]} alt={title} /></div>
               <h3>{title}</h3>
               <p>{body}</p>
               <div className="free">Valor: <s>{value}</s> GRÁTIS</div>
