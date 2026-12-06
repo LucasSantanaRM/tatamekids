@@ -1,4 +1,5 @@
 .vercel
+dist/
 
 # Dependências e caches locais
 node_modules/

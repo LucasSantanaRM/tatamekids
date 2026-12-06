@@ -406,23 +406,23 @@ p {
 .showcase-caption strong { display:block; font-family:var(--tk-font-display); font-size:36px; line-height:1; text-transform:uppercase; }
 .showcase-caption span { display:block; margin-top:14px; font-size:15px; line-height:1.4; }
 
-.lesson-carousel { width:min(980px,calc(100% - 32px)); margin:0 auto; }
-.lesson-carousel-card { display:grid; grid-template-columns:minmax(0,420px) 1fr; gap:42px; align-items:center; min-height:410px; padding:22px; border:2px solid var(--tk-navy); border-radius:20px; background:#fff; box-shadow:6px 6px 0 var(--tk-navy); }
-.lesson-carousel-card > img { display:block; width:100%; height:360px; object-fit:cover; object-position:center; border:1px solid #c7d4f0; border-radius:9px; background:#e7effb; }
-.lesson-carousel-card > img.tech-photo { object-fit:contain; background:#f7f9fd; }
-.lesson-carousel-copy { text-align:left; padding-right:30px; }
-.lesson-carousel-copy > span { color:#1d4ed8; font-size:12px; font-weight:900; letter-spacing:.12em; }
-.lesson-carousel-copy h3 { margin:18px 0 10px; font-family:var(--tk-font-display); font-size:clamp(2rem,4vw,3.5rem); line-height:1; text-transform:uppercase; }
-.lesson-carousel-copy strong { color:#1d4ed8; font-size:1.3rem; }
-.lesson-carousel-copy p { margin-top:18px; font-size:1rem; line-height:1.6; color:#46557a; }
-.lesson-carousel-mark { margin-top:42px; padding-top:18px; border-top:3px solid #f5b800; color:#0b2559; font-size:15px; font-weight:900; letter-spacing:.04em; }
-.lesson-carousel-mark small { display:block; margin-top:5px; color:#46557a; font-size:12px; font-weight:600; letter-spacing:0; }
-.lesson-carousel-controls { display:flex; align-items:center; justify-content:center; gap:24px; margin:28px 0 44px; }
-.lesson-carousel-controls > button { display:grid; place-items:center; width:48px; height:48px; border:2px solid #0b2559; border-radius:50%; background:#f5b800; color:#0b2559; cursor:pointer; }
-.lesson-carousel-controls button:focus-visible { outline:3px solid #1d4ed8; outline-offset:3px; }
-.lesson-dots { display:flex; gap:9px; }
-.lesson-dots button { width:12px; height:12px; padding:0; border:0; border-radius:50%; background:#9daec7; cursor:pointer; }
-.lesson-dots button.active { width:30px; border-radius:10px; background:#1d4ed8; }
+.lesson-carousel { width:min(1220px,calc(100% - 36px)); margin:0 auto; }
+.lesson-carousel-top { display:flex; align-items:baseline; justify-content:space-between; gap:16px; margin:0 2px 14px; text-align:left; }
+.lesson-carousel-top span { color:#0b2559; font-size:14px; font-weight:900; letter-spacing:.12em; }
+.lesson-carousel-top p { margin:0; color:#566985; font-size:13px; }
+.lesson-carousel-viewport { display:grid; grid-auto-flow:column; grid-auto-columns:calc((100% - 54px)/4); gap:18px; overflow-x:auto; padding:4px 3px 15px; scroll-snap-type:x mandatory; scrollbar-width:none; overscroll-behavior-inline:contain; }
+.lesson-carousel-viewport::-webkit-scrollbar { display:none; }
+.lesson-page { display:block; width:100%; height:auto; padding:0; overflow:hidden; border:1px solid #d3ddec; border-radius:11px; background:#fff; box-shadow:0 8px 18px #0a2a5a1a; cursor:zoom-in; scroll-snap-align:start; }
+.lesson-page img { display:block; width:100%; height:auto; aspect-ratio:800/1132; object-fit:contain; }
+.lesson-page:focus-visible,.lesson-carousel-controls button:focus-visible,.lesson-lightbox-close:focus-visible { outline:3px solid #1d4ed8; outline-offset:3px; }
+.lesson-carousel-controls { display:flex; align-items:center; justify-content:center; gap:22px; margin:14px 0 30px; }
+.lesson-carousel-controls > button { display:grid; place-items:center; width:44px; height:44px; border:2px solid #0b2559; border-radius:50%; background:#f5b800; color:#0b2559; cursor:pointer; }
+.lesson-carousel-controls > span { min-width:156px; color:#0b2559; font-size:12px; font-weight:900; letter-spacing:.08em; }
+.lesson-lightbox { position:fixed; z-index:1000; inset:0; display:grid; place-items:center; padding:28px; background:#06152eea; cursor:zoom-out; }
+.lesson-lightbox-content { display:grid; justify-items:center; gap:10px; max-width:100%; max-height:100%; cursor:default; }
+.lesson-lightbox-content > img { display:block; max-width:min(800px,100%); max-height:calc(100vh - 100px); width:auto; height:auto; object-fit:contain; box-shadow:0 20px 70px #0009; }
+.lesson-lightbox-content > a { color:#fff; font-size:13px; font-weight:800; text-decoration:underline; text-underline-offset:3px; }
+.lesson-lightbox-close { position:absolute; top:8px; right:18px; width:44px; height:44px; border:0; border-radius:50%; background:#fff; color:#0b2559; font-size:32px; line-height:1; cursor:pointer; }
 
 .preview-note {
   max-width: 760px;
@@ -441,12 +441,13 @@ p {
   .showcase-caption { left:18px; bottom:18px; width:210px; }
   .showcase-caption strong { font-size:25px; }
   .showcase-caption span { font-size:11px; }
-  .lesson-carousel-card { display:block; min-height:0; padding:12px; }
-  .lesson-carousel-card > img { width:100%; height:260px; }
-  .lesson-carousel-copy { padding:18px 12px 8px; }
-  .lesson-carousel-copy h3 { margin:10px 0 5px; font-size:2rem; }
-  .lesson-carousel-copy p { margin:8px 0 0; font-size:.88rem; }
-  .lesson-carousel-mark { margin-top:20px; }
+  .lesson-carousel-top { display:block; }
+  .lesson-carousel-top p { margin-top:5px; }
+  .lesson-carousel-viewport { grid-auto-columns:100%; gap:12px; }
+}
+
+@media (min-width:701px) and (max-width:1000px) {
+  .lesson-carousel-viewport { grid-auto-columns:calc((100% - 36px)/3); }
 }
 
 .checklist {
@@ -499,8 +500,6 @@ p {
   padding: 40px 0 80px;
 }
 
-.lesson-carousel-dark .lesson-carousel-card { box-shadow:6px 6px 0 #f5b800; }
-.lesson-carousel-dark { margin-bottom:56px; }
 
 .red-kicker {
   display: inline-block;

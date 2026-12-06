@@ -182,7 +182,7 @@ function DiagnosticsPreview() {
               <span className="screen-tag">AULA 07 · KIDS · 60 MIN</span>
               <h3>Fuga de quadril</h3>
               <p>Crie espaço por baixo com o movimento do camarão.</p>
-              <img src={lpAssets.diagnosticsCarouselImages[0]} alt="Três momentos da fuga de quadril" />
+              <img src={lpAssets.lessonTechniqueImage} alt="Três momentos da fuga de quadril" />
               <div className="screen-step"><b>1. Pé no chão</b><span>Dobre uma perna e apoie o pé.</span></div>
               <div className="screen-step"><b>2. Empurra e vira</b><span>Empurre o chão e vire de lado.</span></div>
               <div className="screen-step"><b>3. Quadril longe</b><span>Afaste o quadril e recupere espaço.</span></div>
@@ -219,7 +219,6 @@ function DiagnosticsPreview() {
 function OfferBreak() {
   return (
     <section className="offer-break">
-      <LessonCarousel images={lpAssets.urgencyCarouselImages} dark />
       <div className="container center">
         <p className="red-kicker">APROVEITE A OFERTA POR TEMPO LIMITADO</p>
         <h2>Quantos domingos à noite você ainda vai gastar montando a aula da semana?</h2>
@@ -229,32 +228,57 @@ function OfferBreak() {
   )
 }
 
-const lessonSlides = [
-  ['Técnica em 3 passos', 'Fuga de quadril', 'Pé no chão → empurra e vira → quadril longe.', 'AULA 07 · KIDS · CICLO 1'],
-  ['Drill e jogo', 'Repetição que vira brincadeira', 'A criança repete o movimento, troca de parceiro e usa a técnica no desafio.', '12 MIN DE DRILL · 15 MIN DE JOGO'],
-  ['Uma técnica por aula', 'Rolamento seguro', 'Queixo protegido, movimento pelo ombro e chegada em base.', 'AULA 03 · KIDS · CICLO 1'],
-  ['Roteiro cronometrado', '60 minutos organizados', '3 min abertura · 10 aquecimento · 15 técnica · 12 drill · 15 jogo · 5 fechamento.', 'SEIS BLOCOS · UMA AULA PRONTA'],
-  ['Segurança e adaptações', 'Para a turma que você tem', 'Versões para turma grande, idades misturadas e níveis diferentes.', 'CUIDADO ESPECÍFICO EM CADA AULA'],
-  ['Ciclos e semanas', 'O ano inteiro planejado', 'Seis ciclos por idade, oito semanas por ciclo e avaliação ao final.', '3 TRILHAS · 288 AULAS'],
-]
+const lessonSlides = ['Fuga de quadril', 'Do drill ao jogo', 'Rolamento seguro', 'Levantada técnica', 'Segurança e adaptações', 'Mapa do ciclo']
 
-function LessonCarousel({ images, dark = false }) {
+function LessonCarousel({ images }) {
   const [active, setActive] = useState(0)
-  const [paused, setPaused] = useState(false)
-  const touchStart = useRef(null)
+  const [visible, setVisible] = useState(1)
+  const [opened, setOpened] = useState(null)
+  const viewport = useRef(null)
   useEffect(() => {
-    if (paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const timer = window.setInterval(() => setActive((n) => (n + 1) % images.length), 5500)
-    return () => window.clearInterval(timer)
-  }, [images.length, paused])
-  const go = (n) => setActive((n + images.length) % images.length)
+    const el = viewport.current
+    if (!el) return
+    const measure = () => {
+      const item = el.querySelector('.lesson-page')
+      if (!item) return
+      const gap = parseFloat(getComputedStyle(el).columnGap) || 0
+      setVisible(Math.max(1, Math.floor((el.clientWidth + gap) / (item.getBoundingClientRect().width + gap) + 0.01)))
+    }
+    const observer = new ResizeObserver(measure)
+    observer.observe(el)
+    measure()
+    return () => observer.disconnect()
+  }, [])
+  useEffect(() => {
+    if (opened === null) return
+    const onKey = (event) => { if (event.key === 'Escape') setOpened(null) }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [opened])
+  const go = (n) => {
+    const items = viewport.current?.querySelectorAll('.lesson-page')
+    if (!items?.length) return
+    const maxStart = Math.max(0, images.length - visible)
+    const next = n > maxStart ? 0 : n < 0 ? maxStart : n
+    setActive(next)
+    viewport.current.scrollTo({ left: items[next].offsetLeft - items[0].offsetLeft, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
+  }
+  const onScroll = () => {
+    const items = viewport.current?.querySelectorAll('.lesson-page')
+    if (!items?.length) return
+    const left = viewport.current.scrollLeft + items[0].offsetLeft
+    let nearest = 0
+    for (let i = 1; i < items.length; i++) if (Math.abs(items[i].offsetLeft - left) < Math.abs(items[nearest].offsetLeft - left)) nearest = i
+    setActive(nearest)
+  }
   return (
-    <div className={`lesson-carousel ${dark ? 'lesson-carousel-dark' : ''}`} onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocusCapture={() => setPaused(true)} onBlurCapture={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setPaused(false) }} onTouchStart={(e) => { touchStart.current = e.touches[0].clientX }} onTouchEnd={(e) => { if (touchStart.current === null) return; const delta = e.changedTouches[0].clientX - touchStart.current; if (Math.abs(delta) > 45) go(active + (delta < 0 ? 1 : -1)); touchStart.current = null }}>
-      <div className="lesson-carousel-card">
-        <img className={active === 0 ? 'tech-photo' : ''} src={images[active]} alt={`${lessonSlides[active][1]} no Tatame Kids`} />
-        <div className="lesson-carousel-copy"><span>{lessonSlides[active][3]} · {String(active + 1).padStart(2, '0')}/06</span><h3>{lessonSlides[active][0]}</h3><strong>{lessonSlides[active][1]}</strong><p>{lessonSlides[active][2]}</p><div className="lesson-carousel-mark">TATAME KIDS™ <small>O ano inteiro na mão do professor</small></div></div>
+    <div className="lesson-carousel">
+      <div className="lesson-carousel-top"><span>PRÉVIA DO MATERIAL</span><p>Arraste para ver as páginas. Clique para ampliar.</p></div>
+      <div className="lesson-carousel-viewport" ref={viewport} onScroll={onScroll}>
+        {images.map((src, n) => <button className="lesson-page" key={src} type="button" onClick={() => setOpened(n)} aria-label={`Ampliar página ${n + 1}: ${lessonSlides[n]}`}><img src={src} alt={`Prévia completa da página ${n + 1}: ${lessonSlides[n]}`} loading="lazy" /></button>)}
       </div>
-      <div className="lesson-carousel-controls"><button type="button" onClick={() => go(active - 1)} aria-label="Prévia anterior"><ChevronLeft /></button><div className="lesson-dots">{images.map((_, n) => <button key={n} type="button" className={active === n ? 'active' : ''} onClick={() => go(n)} aria-label={`Mostrar prévia ${n + 1}`} aria-current={active === n ? 'true' : undefined} />)}</div><button type="button" onClick={() => go(active + 1)} aria-label="Próxima prévia"><ChevronRight /></button></div>
+      <div className="lesson-carousel-controls"><button type="button" onClick={() => go(active - 1)} aria-label="Prévia anterior"><ChevronLeft /></button><span>{visible === 1 ? `PÁGINA ${String(active + 1).padStart(2, '0')}` : `PÁGINAS ${String(active + 1).padStart(2, '0')}–${String(Math.min(images.length, active + visible)).padStart(2, '0')}`} DE {String(images.length).padStart(2, '0')}</span><button type="button" onClick={() => go(active + 1)} aria-label="Próxima prévia"><ChevronRight /></button></div>
+      {opened !== null && <div className="lesson-lightbox" role="dialog" aria-modal="true" aria-label={`Página ${opened + 1} ampliada`} onClick={() => setOpened(null)}><button className="lesson-lightbox-close" type="button" onClick={() => setOpened(null)} aria-label="Fechar prévia">×</button><div className="lesson-lightbox-content" onClick={(e) => e.stopPropagation()}><img src={images[opened]} alt={`Página ${opened + 1}: ${lessonSlides[opened]}`} /><a href={images[opened]} target="_blank" rel="noopener noreferrer">Abrir página em tamanho original</a></div></div>}
     </div>
   )
 }
