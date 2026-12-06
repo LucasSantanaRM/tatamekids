@@ -1,0 +1,7 @@
+.vercel
+node_modules/
+.vite/
+tmp/
+video-anuncio-*/
+*.log
+entregaveis-gpt/
