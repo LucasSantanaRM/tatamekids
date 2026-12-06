@@ -179,6 +179,7 @@ function DiagnosticsPreview() {
           <img key={`${src}-${index}`} src={src} alt="Páginas das aulas do Tatame Kids" />
         ))}
       </div>
+      <p className="preview-note">Prévia ilustrativa baseada nos roteiros das aulas. A diagramação dos PDFs pode variar.</p>
       <div className="container checklist">
         <h3>AS 288 AULAS POSSUEM:</h3>
         {[

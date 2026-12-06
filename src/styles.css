@@ -418,6 +418,15 @@ p {
   background: #fff;
 }
 
+.preview-note {
+  max-width: 760px;
+  margin: 12px auto 32px;
+  padding: 0 18px;
+  color: #53647c;
+  font-size: .8rem;
+  text-align: center;
+}
+
 @keyframes marquee {
   from {
     transform: translateX(-50%);
@@ -465,7 +474,8 @@ p {
   width: 56px;
   height: 56px;
   margin: 0 auto 16px;
-  object-fit: contain;
+  object-fit: cover;
+  border-radius: 12px;
 }
 
 .check-card p {
