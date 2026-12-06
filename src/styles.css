@@ -390,33 +390,39 @@ p {
   margin: 0 auto 30px;
 }
 
-.phone-preview {
-  width: min(560px, 100%);
-  margin: 0 auto 40px;
-  border: var(--tk-border);
-  border-radius: var(--tk-radius);
-  box-shadow: var(--tk-shadow);
-}
+.lesson-showcase { position:relative; isolation:isolate; width:min(720px,calc(100% - 32px)); height:610px; margin:0 auto 44px; overflow:hidden; border-radius:24px; background:#071a40; box-shadow:0 24px 45px #071a4033; }
+.lesson-showcase > img { width:100%; height:100%; object-fit:cover; filter:brightness(.46); }
+.lesson-showcase::after { content:""; position:absolute; inset:0; background:linear-gradient(90deg,#071a40b8 0%,transparent 65%); pointer-events:none; }
+.lesson-phone { position:absolute; z-index:1; top:30px; right:42px; width:290px; height:550px; padding:18px 10px 11px; border:5px solid #304258; border-radius:38px; background:#0b1322; box-shadow:18px 24px 45px #0008; transform:rotate(3deg); }
+.phone-speaker { position:absolute; top:8px; left:50%; width:62px; height:6px; margin-left:-31px; border-radius:8px; background:#53647d; }
+.phone-screen { height:100%; overflow:hidden; border-radius:24px; padding:15px 15px 18px; background:#fff; color:#0b2559; text-align:left; }
+.phone-screen .screen-tag { font-size:10px; font-weight:900; letter-spacing:.04em; color:#1d4ed8; }
+.phone-screen h3 { margin:8px 0 5px; font-family:var(--tk-font-display); font-size:25px; line-height:1; text-transform:uppercase; }
+.phone-screen p { margin:0 0 8px; font-size:11px; line-height:1.35; }
+.phone-screen > img { width:100%; height:170px; object-fit:cover; object-position:center 18%; border-radius:8px; }
+.screen-step { display:flex; flex-direction:column; gap:2px; padding:9px 0; border-bottom:1px solid #d7e2f3; font-size:11px; line-height:1.22; }
+.screen-step b { color:#1d4ed8; }
+.showcase-caption { position:absolute; z-index:1; left:38px; bottom:44px; width:285px; text-align:left; color:#fff; }
+.showcase-caption strong { display:block; font-family:var(--tk-font-display); font-size:36px; line-height:1; text-transform:uppercase; }
+.showcase-caption span { display:block; margin-top:14px; font-size:15px; line-height:1.4; }
 
-.carousel-strip {
-  display: flex;
-  width: max-content;
-  gap: 24px;
-  margin-left: 50%;
-  padding: 8px 0 10px;
-  animation: marquee 34s linear infinite;
-}
-
-.carousel-strip img {
-  flex: 0 0 420px;
-  width: 420px;
-  height: 594px;
-  border: var(--tk-border);
-  border-radius: var(--tk-radius-sm);
-  box-shadow: var(--tk-shadow);
-  object-fit: cover;
-  background: #fff;
-}
+.lesson-carousel { width:min(980px,calc(100% - 32px)); margin:0 auto; }
+.lesson-carousel-card { display:grid; grid-template-columns:minmax(0,420px) 1fr; gap:42px; align-items:center; min-height:410px; padding:22px; border:2px solid var(--tk-navy); border-radius:20px; background:#fff; box-shadow:6px 6px 0 var(--tk-navy); }
+.lesson-carousel-card > img { display:block; width:100%; height:360px; object-fit:cover; object-position:center; border:1px solid #c7d4f0; border-radius:9px; background:#e7effb; }
+.lesson-carousel-card > img.tech-photo { object-fit:contain; background:#f7f9fd; }
+.lesson-carousel-copy { text-align:left; padding-right:30px; }
+.lesson-carousel-copy > span { color:#1d4ed8; font-size:12px; font-weight:900; letter-spacing:.12em; }
+.lesson-carousel-copy h3 { margin:18px 0 10px; font-family:var(--tk-font-display); font-size:clamp(2rem,4vw,3.5rem); line-height:1; text-transform:uppercase; }
+.lesson-carousel-copy strong { color:#1d4ed8; font-size:1.3rem; }
+.lesson-carousel-copy p { margin-top:18px; font-size:1rem; line-height:1.6; color:#46557a; }
+.lesson-carousel-mark { margin-top:42px; padding-top:18px; border-top:3px solid #f5b800; color:#0b2559; font-size:15px; font-weight:900; letter-spacing:.04em; }
+.lesson-carousel-mark small { display:block; margin-top:5px; color:#46557a; font-size:12px; font-weight:600; letter-spacing:0; }
+.lesson-carousel-controls { display:flex; align-items:center; justify-content:center; gap:24px; margin:28px 0 44px; }
+.lesson-carousel-controls > button { display:grid; place-items:center; width:48px; height:48px; border:2px solid #0b2559; border-radius:50%; background:#f5b800; color:#0b2559; cursor:pointer; }
+.lesson-carousel-controls button:focus-visible { outline:3px solid #1d4ed8; outline-offset:3px; }
+.lesson-dots { display:flex; gap:9px; }
+.lesson-dots button { width:12px; height:12px; padding:0; border:0; border-radius:50%; background:#9daec7; cursor:pointer; }
+.lesson-dots button.active { width:30px; border-radius:10px; background:#1d4ed8; }
 
 .preview-note {
   max-width: 760px;
@@ -427,20 +433,20 @@ p {
   text-align: center;
 }
 
-@keyframes marquee {
-  from {
-    transform: translateX(-50%);
-  }
-  to {
-    transform: translateX(-100%);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .carousel-strip {
-    animation: none;
-    margin-left: 0;
-  }
+@media (max-width:700px) {
+  .lesson-showcase { height:570px; }
+  .lesson-phone { right:22px; top:25px; width:235px; height:465px; }
+  .phone-screen > img { height:125px; }
+  .screen-step { padding:6px 0; font-size:9px; }
+  .showcase-caption { left:18px; bottom:18px; width:210px; }
+  .showcase-caption strong { font-size:25px; }
+  .showcase-caption span { font-size:11px; }
+  .lesson-carousel-card { display:block; min-height:0; padding:12px; }
+  .lesson-carousel-card > img { width:100%; height:260px; }
+  .lesson-carousel-copy { padding:18px 12px 8px; }
+  .lesson-carousel-copy h3 { margin:10px 0 5px; font-size:2rem; }
+  .lesson-carousel-copy p { margin:8px 0 0; font-size:.88rem; }
+  .lesson-carousel-mark { margin-top:20px; }
 }
 
 .checklist {
@@ -493,15 +499,8 @@ p {
   padding: 40px 0 80px;
 }
 
-.carousel-dark {
-  margin-bottom: 56px;
-}
-
-.carousel-dark img {
-  height: 594px;
-  border-color: #000;
-  box-shadow: 5px 5px 0 #000;
-}
+.lesson-carousel-dark .lesson-carousel-card { box-shadow:6px 6px 0 #f5b800; }
+.lesson-carousel-dark { margin-bottom:56px; }
 
 .red-kicker {
   display: inline-block;
@@ -1282,20 +1281,6 @@ footer p {
     padding: 30px 20px 34px;
   }
 
-  .carousel-strip {
-    gap: 14px;
-  }
-
-  .carousel-strip img {
-    flex-basis: 230px;
-    width: 230px;
-    height: 325px;
-    box-shadow: var(--tk-shadow-sm);
-  }
-
-  .carousel-dark img {
-    height: 325px;
-  }
 
   .plan {
     padding: 30px 18px;

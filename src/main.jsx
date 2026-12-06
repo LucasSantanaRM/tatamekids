@@ -1,9 +1,11 @@
-import React, { useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import {
   Check,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   FolderOpen,
   Mail,
   MonitorSmartphone,
@@ -172,14 +174,25 @@ function DiagnosticsPreview() {
       <div className="container center">
         <Belt>Por dentro do material</Belt>
         <h2>VEJA COMO SÃO AS AULAS QUE VOCÊ VAI RECEBER</h2>
-        <img className="phone-preview" src={lpAssets.diagnosticsMainImage} alt="Professor usando a aula do dia no celular, no tatame" />
+        <div className="lesson-showcase">
+          <img src={lpAssets.checklistIcons.organization} alt="Turma de jiu-jitsu infantil treinando no tatame" />
+          <div className="lesson-phone" aria-label="Exemplo visual da Aula 07 no celular">
+            <div className="phone-speaker" />
+            <div className="phone-screen">
+              <span className="screen-tag">AULA 07 · KIDS · 60 MIN</span>
+              <h3>Fuga de quadril</h3>
+              <p>Crie espaço por baixo com o movimento do camarão.</p>
+              <img src={lpAssets.diagnosticsCarouselImages[0]} alt="Três momentos da fuga de quadril" />
+              <div className="screen-step"><b>1. Pé no chão</b><span>Dobre uma perna e apoie o pé.</span></div>
+              <div className="screen-step"><b>2. Empurra e vira</b><span>Empurre o chão e vire de lado.</span></div>
+              <div className="screen-step"><b>3. Quadril longe</b><span>Afaste o quadril e recupere espaço.</span></div>
+            </div>
+          </div>
+          <div className="showcase-caption"><strong>Abra a aula. Entre no tatame.</strong><span>Roteiro, técnica, drill e jogo na mão do professor.</span></div>
+        </div>
       </div>
-      <div className="carousel-strip">
-        {[...lpAssets.diagnosticsCarouselImages, ...lpAssets.diagnosticsCarouselImages].map((src, index) => (
-          <img key={`${src}-${index}`} src={src} alt="Páginas das aulas do Tatame Kids" />
-        ))}
-      </div>
-      <p className="preview-note">Prévia ilustrativa baseada nos roteiros das aulas. A diagramação dos PDFs pode variar.</p>
+      <LessonCarousel images={lpAssets.diagnosticsCarouselImages} />
+      <p className="preview-note">Demonstração visual das técnicas e dos blocos das aulas; o PDF entregue tem diagramação própria.</p>
       <div className="container checklist">
         <h3>AS 288 AULAS POSSUEM:</h3>
         {[
@@ -206,17 +219,43 @@ function DiagnosticsPreview() {
 function OfferBreak() {
   return (
     <section className="offer-break">
-      <div className="carousel-strip carousel-dark">
-        {[...lpAssets.urgencyCarouselImages, ...lpAssets.urgencyCarouselImages].map((src, index) => (
-          <img key={`${src}-${index}`} src={src} alt="Páginas do material em carrossel" />
-        ))}
-      </div>
+      <LessonCarousel images={lpAssets.urgencyCarouselImages} dark />
       <div className="container center">
         <p className="red-kicker">APROVEITE A OFERTA POR TEMPO LIMITADO</p>
         <h2>Quantos domingos à noite você ainda vai gastar montando a aula da semana?</h2>
         <Cta />
       </div>
     </section>
+  )
+}
+
+const lessonSlides = [
+  ['Técnica em 3 passos', 'Fuga de quadril', 'Pé no chão → empurra e vira → quadril longe.', 'AULA 07 · KIDS · CICLO 1'],
+  ['Drill e jogo', 'Repetição que vira brincadeira', 'A criança repete o movimento, troca de parceiro e usa a técnica no desafio.', '12 MIN DE DRILL · 15 MIN DE JOGO'],
+  ['Uma técnica por aula', 'Rolamento seguro', 'Queixo protegido, movimento pelo ombro e chegada em base.', 'AULA 03 · KIDS · CICLO 1'],
+  ['Roteiro cronometrado', '60 minutos organizados', '3 min abertura · 10 aquecimento · 15 técnica · 12 drill · 15 jogo · 5 fechamento.', 'SEIS BLOCOS · UMA AULA PRONTA'],
+  ['Segurança e adaptações', 'Para a turma que você tem', 'Versões para turma grande, idades misturadas e níveis diferentes.', 'CUIDADO ESPECÍFICO EM CADA AULA'],
+  ['Ciclos e semanas', 'O ano inteiro planejado', 'Seis ciclos por idade, oito semanas por ciclo e avaliação ao final.', '3 TRILHAS · 288 AULAS'],
+]
+
+function LessonCarousel({ images, dark = false }) {
+  const [active, setActive] = useState(0)
+  const [paused, setPaused] = useState(false)
+  const touchStart = useRef(null)
+  useEffect(() => {
+    if (paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const timer = window.setInterval(() => setActive((n) => (n + 1) % images.length), 5500)
+    return () => window.clearInterval(timer)
+  }, [images.length, paused])
+  const go = (n) => setActive((n + images.length) % images.length)
+  return (
+    <div className={`lesson-carousel ${dark ? 'lesson-carousel-dark' : ''}`} onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocusCapture={() => setPaused(true)} onBlurCapture={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setPaused(false) }} onTouchStart={(e) => { touchStart.current = e.touches[0].clientX }} onTouchEnd={(e) => { if (touchStart.current === null) return; const delta = e.changedTouches[0].clientX - touchStart.current; if (Math.abs(delta) > 45) go(active + (delta < 0 ? 1 : -1)); touchStart.current = null }}>
+      <div className="lesson-carousel-card">
+        <img className={active === 0 ? 'tech-photo' : ''} src={images[active]} alt={`${lessonSlides[active][1]} no Tatame Kids`} />
+        <div className="lesson-carousel-copy"><span>{lessonSlides[active][3]} · {String(active + 1).padStart(2, '0')}/06</span><h3>{lessonSlides[active][0]}</h3><strong>{lessonSlides[active][1]}</strong><p>{lessonSlides[active][2]}</p><div className="lesson-carousel-mark">TATAME KIDS™ <small>O ano inteiro na mão do professor</small></div></div>
+      </div>
+      <div className="lesson-carousel-controls"><button type="button" onClick={() => go(active - 1)} aria-label="Prévia anterior"><ChevronLeft /></button><div className="lesson-dots">{images.map((_, n) => <button key={n} type="button" className={active === n ? 'active' : ''} onClick={() => go(n)} aria-label={`Mostrar prévia ${n + 1}`} aria-current={active === n ? 'true' : undefined} />)}</div><button type="button" onClick={() => go(active + 1)} aria-label="Próxima prévia"><ChevronRight /></button></div>
+    </div>
   )
 }
 

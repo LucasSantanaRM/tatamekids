@@ -2,7 +2,14 @@ const cloudflareAssets = 'https://pub-4d8c6aa6a7554bbca9c84f3e351de5f0.r2.dev/as
 
 const visuals = '/assets/tatame/v2/'
 const photos = '/assets/tatame/v2/'
-const pagePreviews = [1, 2, 3, 4, 5, 6].map((n) => `${visuals}pagina-${n}.webp`)
+const pagePreviews = [
+  `${visuals}fuga-quadril.webp`,
+  `${visuals}bonus-5.webp`,
+  `${visuals}tecnica-rolamento.webp`,
+  `${visuals}icone-tecnica.webp`,
+  `${visuals}bonus-3.webp`,
+  `${visuals}bonus-6.webp`,
+]
 
 export const lpAssets = {
   heroMockup: `${visuals}hero-mockup.webp`,
