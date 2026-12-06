@@ -1,7 +1,13 @@
 .vercel
+
+# Dependências e caches locais
 node_modules/
 .vite/
+
+# Artefatos temporários e mídia de trabalho
 tmp/
 video-anuncio-*/
 *.log
+
+# Entregáveis editoriais gerados separadamente da LP
 entregaveis-gpt/
