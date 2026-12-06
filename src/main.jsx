@@ -345,7 +345,7 @@ function Pricing() {
     <section id="oferta" className="pricing">
       <div className="container">
         <div className="orange-pill">🔥 ÚLTIMA CHANCE — OFERTA TERMINA HOJE</div>
-        <h2>ESCOLHA A MELHOR OPÇÃO PARA VOCÊ</h2>
+        <h2>GARANTA O ANO INTEIRO DE AULAS PRONTAS</h2>
         <div className="price-grid">
           <Plan title="PLANO COMPLETO" items={complete} price="R$ 27" old="R$ 97" installments="pagamento único, no Pix ou no cartão" saving="R$ 70" img={lpAssets.planCompleteMockup} cta="QUERO O PLANO COMPLETO" checkoutKey="completo" featured />
         </div>
