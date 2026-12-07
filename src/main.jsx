@@ -18,10 +18,10 @@ import './styles.css'
 
 const A = '/assets/'
 
-// TODO: colocar o link do checkout (plataforma ainda não definida)
+// URL provisória autorizada pelo usuário; substituir aqui pelo checkout definitivo.
 const CHECKOUT_CONFIG = {
   completo: {
-    url: '#oferta',
+    url: 'https://pay.hotmart.com/56454545',
     productName: 'Tatame Kids - Plano Completo',
     productId: 'plan_completo',
     price: 27.00
@@ -29,44 +29,123 @@ const CHECKOUT_CONFIG = {
 }
 
 const TODAY = new Date().toLocaleDateString('pt-BR')
+let checkoutInProgress = false
 
-function goToCheckout(event, checkoutKey) {
+function waitForAdTrack(timeoutMs = 2500) {
+  if (window.adtrack) return Promise.resolve(window.adtrack)
+
+  return new Promise((resolve) => {
+    let done = false
+    const onReady = () => finish(window.adtrack || null)
+    const finish = (adtrack) => {
+      if (done) return
+      done = true
+      window.clearTimeout(timer)
+      window.removeEventListener('adtrack:ready', onReady)
+      resolve(adtrack)
+    }
+    const timer = window.setTimeout(() => finish(window.adtrack || null), timeoutMs)
+    window.addEventListener('adtrack:ready', onReady)
+  })
+}
+
+async function goToCheckout(event, checkoutKey) {
   if (event && event.preventDefault) event.preventDefault()
+  if (checkoutInProgress) return
 
   const config = CHECKOUT_CONFIG[checkoutKey]
-  if (!config) {
-    window.location.href = event.currentTarget.href
-    return
-  }
+  if (!config) return
+  checkoutInProgress = true
 
   const CHECKOUT_URL = config.url
   const PRODUCT_NAME = config.productName
   const PRODUCT_ID = config.productId
   const PRODUCT_PRICE = config.price
 
-  if (!window.adtrack) {
-    window.location.href = CHECKOUT_URL
+  if (!/^https?:\/\//.test(CHECKOUT_URL)) {
+    console.error(`Checkout de "${PRODUCT_NAME}" não configurado.`)
+    checkoutInProgress = false
     return
   }
 
-  const decoratedUrl = window.adtrack.decorateCheckoutUrl(CHECKOUT_URL)
+  const adtrack = await waitForAdTrack()
+  if (!adtrack) {
+    console.error('AdTrack não carregou. O checkout não será aberto sem rastreamento.')
+    checkoutInProgress = false
+    return
+  }
 
-  window.adtrack.trackInitiateCheckout(PRODUCT_PRICE, 'BRL', 1, {
-    product_name: PRODUCT_NAME,
-    product_id: PRODUCT_ID
-  })
+  const checkoutData = { product_name: PRODUCT_NAME, product_id: PRODUCT_ID }
+  const decoratedUrl = adtrack.decorateCheckoutUrl(CHECKOUT_URL)
 
-  setTimeout(function () {
-    window.location.href = decoratedUrl
-  }, 120)
+  try {
+    const result = await adtrack.saveCheckoutClick(PRODUCT_NAME, PRODUCT_ID, checkoutData)
+    if (result?.success === false) console.warn('AdTrack retornou falha ao salvar o clique de checkout.', result)
+  } catch (error) {
+    console.warn('AdTrack não conseguiu salvar o clique de checkout.', error)
+  }
+
+  adtrack.trackInitiateCheckout(PRODUCT_PRICE, 'BRL', 1, checkoutData)
+  window.location.href = decoratedUrl
+}
+
+let pricingViewSent = false
+
+function usePricingView(ref) {
+  useEffect(() => {
+    const price = ref.current?.querySelector('.price')
+    if (!price || pricingViewSent) return
+
+    let priceSeen = false
+    const send = () => {
+      if (!priceSeen || pricingViewSent || typeof window.adtrack?.trackViewContent !== 'function') return
+      pricingViewSent = true
+      window.removeEventListener('adtrack:ready', send)
+      window.adtrack.trackViewContent('Tatame Kids - Plano Completo', 'pricing', CHECKOUT_CONFIG.completo.price, 'BRL')
+    }
+
+    window.addEventListener('adtrack:ready', send)
+    if (!('IntersectionObserver' in window)) {
+      const checkVisibility = () => {
+        const bounds = price.getBoundingClientRect()
+        if (bounds.top >= 0 && bounds.bottom <= window.innerHeight) {
+          priceSeen = true
+          window.removeEventListener('scroll', checkVisibility)
+          window.removeEventListener('resize', checkVisibility)
+          send()
+        }
+      }
+      window.addEventListener('scroll', checkVisibility, { passive: true })
+      window.addEventListener('resize', checkVisibility)
+      checkVisibility()
+      return () => {
+        window.removeEventListener('scroll', checkVisibility)
+        window.removeEventListener('resize', checkVisibility)
+        window.removeEventListener('adtrack:ready', send)
+      }
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting && entry.intersectionRatio >= 0.99)) {
+        priceSeen = true
+        observer.disconnect()
+        send()
+      }
+    }, { threshold: [0.99] })
+    observer.observe(price)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('adtrack:ready', send)
+    }
+  }, [ref])
 }
 
 function Cta({ children = 'QUERO AS AULAS PRONTAS', className = '', href = '#oferta', checkoutKey = null }) {
   if (checkoutKey) {
     return (
-      <a href={href} className={`cta ${className}`} onClick={(e) => goToCheckout(e, checkoutKey)}>
+      <button type="button" className={`cta ${className}`} onClick={(e) => goToCheckout(e, checkoutKey)}>
         {children}
-      </a>
+      </button>
     )
   }
   return (
@@ -340,13 +419,15 @@ function Receive() {
 }
 
 function Pricing() {
+  const priceGridRef = useRef(null)
+  usePricingView(priceGridRef)
   const complete = ['Volume 1: Pequenos Guerreiros (4 a 6 anos), 96 aulas', 'Volume 2: Trilha Kids (7 a 10 anos), 96 aulas', 'Volume 3: Trilha Juvenil (11 a 14 anos), 96 aulas', 'Técnica em 3 passos com falas prontas em todas as aulas', 'Avaliação de grau por ciclo e exame de faixa', 'Versão para celular e para imprimir', '🎁 Bônus #1 Mapa de Tatame para Turma Cheia', '🎁 Bônus #2 Kit Exame de Faixa Kids', '🎁 Bônus #3 Guia de Segurança por Idade', '🎁 Bônus #4 Kit Pais', '🎁 Bônus #5 Banco de 50 Jogos Coringa', '🎁 Bônus #6 Pôster Mapa do Ano', 'Acesso vitalício a todo o material']
   return (
     <section id="oferta" className="pricing">
       <div className="container">
         <div className="orange-pill">🔥 ÚLTIMA CHANCE — OFERTA TERMINA HOJE</div>
         <h2>GARANTA O ANO INTEIRO DE AULAS PRONTAS</h2>
-        <div className="price-grid">
+        <div className="price-grid" ref={priceGridRef}>
           <Plan title="PLANO COMPLETO" items={complete} price="R$ 27" old="R$ 97" installments="pagamento único, no Pix ou no cartão" saving="R$ 70" img={lpAssets.planCompleteMockup} cta="QUERO O PLANO COMPLETO" checkoutKey="completo" featured />
         </div>
         <div className="payment-card">
@@ -362,9 +443,6 @@ function Pricing() {
 }
 
 function Plan({ title, items, price, old, installments, saving, img, cta, checkoutKey, featured = false }) {
-  const config = CHECKOUT_CONFIG[checkoutKey]
-  const href = config ? config.url : '#oferta'
-  
   return (
     <article className={featured ? 'plan plan-featured' : 'plan'}>
       {featured && <div className="best">⚡ MAIS VENDIDO</div>}
@@ -378,7 +456,7 @@ function Plan({ title, items, price, old, installments, saving, img, cta, checko
       <div className="price">{price}</div>
       <p className="installments">{installments}</p>
       <p className="save">● Você economiza {saving}</p>
-      <Cta href={href} checkoutKey={checkoutKey}>{cta}</Cta>
+      <Cta checkoutKey={checkoutKey}>{cta}</Cta>
     </article>
   )
 }
