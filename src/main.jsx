@@ -18,10 +18,9 @@ import './styles.css'
 
 const A = '/assets/'
 
-// URL provisória autorizada pelo usuário; substituir aqui pelo checkout definitivo.
 const CHECKOUT_CONFIG = {
   completo: {
-    url: 'https://pay.hotmart.com/56454545',
+    url: 'https://checkout.lincelabs.online/c/gy5xqg2',
     productName: 'Tatame Kids - Plano Completo',
     productId: 'plan_completo',
     price: 27.00
